@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ca" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Prova de taules · Matemàtiques 3r</title>
+<meta name="description" content="Prova de les taules de multiplicar: ixen les 10 multiplicacions d'una taula, una a una, i al final es veuen les respostes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<style>
+:root{--ink:#2b2d42;--muted:#6b6f80;--bg:#fff4e6;--mc:#db2777;--good:#22a861;--goodbg:#dbf7e8;--gold:#ffc23d;--shadow:0 6px 0 rgba(43,45,66,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(circle at 10% 10%,#ffd6e8 0 130px,transparent 131px),radial-gradient(circle at 92% 25%,#ddd2ff 0 160px,transparent 161px),
+  radial-gradient(circle at 12% 88%,#d4f5f1 0 150px,transparent 151px);background-attachment:fixed}
+button{font-family:inherit;color:inherit}
+.app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:16px 16px 50px}
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes screenIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.iconbtn{cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:16px;min-width:48px;height:48px;font-size:22px;display:grid;place-items:center;box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.iconbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,45,66,.12)}
+.badge{display:inline-block;background:var(--mc);color:#fff;border-radius:12px;padding:4px 12px;font-weight:600;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:var(--shadow);font-size:18px}
+.card{background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:0 10px 0 var(--ink);padding:22px;margin-top:18px}
+.btn{cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:12px 24px;font-size:22px;font-weight:700;background:var(--mc);color:#fff;box-shadow:0 6px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .15s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink);text-shadow:none}
+.btn.ok{background:var(--good)}
+.btn.big{font-size:28px;padding:14px 34px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.hero{text-align:center;margin-top:16px}
+.hero .icon{font-size:70px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.hero h1{font-size:clamp(34px,7vw,58px);margin:4px 0;line-height:1}
+.hero h1 span{color:var(--mc)}
+.hero p{color:var(--muted);font-size:19px;margin:6px 0 0}
+h2{margin:0 0 6px;font-size:26px}
+h2.sec{margin-top:26px}
+.help{color:var(--muted);font-size:17px;margin:0 0 16px}
+.tables{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tb{cursor:pointer;aspect-ratio:1;border:4px solid var(--ink);border-radius:22px;background:#fff;font-size:clamp(26px,6vw,40px);font-weight:700;box-shadow:0 6px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:transform .15s,background .2s;animation:pop .45s cubic-bezier(.2,.9,.3,1.5) both}
+.tb small{font-size:13px;font-weight:600;color:var(--muted);margin-top:4px}
+.tb.on{background:var(--tc);color:#fff;transform:translateY(-4px) rotate(-3deg);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tb.on small{color:#fff}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.time{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{cursor:pointer;width:56px;height:56px;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:30px;font-weight:700;box-shadow:0 5px 0 var(--ink);line-height:1}
+.stepper button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.secs{min-width:130px;text-align:center;font-size:52px;font-weight:700;color:var(--mc);line-height:1}
+.secs small{display:block;font-size:16px;color:var(--muted)}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.presets button{cursor:pointer;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 14px;font-size:17px;font-weight:600;box-shadow:0 4px 0 var(--ink)}
+.presets button.on{background:var(--mc);color:#fff}
+.center{text-align:center}
+.games{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-weight:600;color:var(--muted)}
+.games a{color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;text-decoration:none;box-shadow:0 4px 0 var(--ink)}
+.games a.cur{background:var(--mc);color:#fff}
+
+/* prova */
+.progress{display:flex;gap:8px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+.progress i{width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;transition:background .3s}
+.progress i.done{background:#fbcfe8}
+.progress i.cur{background:var(--mc);color:#fff;transform:scale(1.15)}
+.stage{background:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:24px 16px 30px;margin-top:16px;text-align:center;position:relative;overflow:hidden}
+.num{position:absolute;left:16px;top:12px;font-weight:700;font-size:20px;color:var(--muted)}
+.question{font-size:clamp(70px,20vw,170px);font-weight:700;line-height:1;margin:34px 0 28px;white-space:nowrap}
+.question .x{color:var(--mc)}
+.question .q{color:#d6cdb8}
+.question.in{animation:qin .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes qin{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+.timer{height:24px;border:4px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative;max-width:620px;margin:0 auto}
+.timer i{position:absolute;inset:0;background:linear-gradient(90deg,var(--mc),#f9a8d4);transform-origin:left}
+.tinfo{margin-top:8px;color:var(--muted);font-weight:600}
+.pausebar{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.finished{font-size:clamp(26px,5vw,40px);font-weight:700;margin:20px 0 10px}
+
+/* respostes */
+.answers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.ans{border:4px solid var(--ink);border-radius:20px;background:#fff;padding:8px 4px 10px;box-shadow:0 5px 0 var(--ink);text-align:center;animation:pop .45s cubic-bezier(.2,.9,.3,1.5) both}
+.ans .n{display:inline-block;background:var(--mc);color:#fff;border-radius:10px;padding:0 8px;font-weight:700;font-size:14px}
+.ans .op{display:block;font-size:clamp(12px,3.4vw,26px);font-weight:600;margin-top:4px;white-space:nowrap}
+.ans .r{display:block;font-size:clamp(22px,6vw,46px);font-weight:700;color:var(--good);line-height:1.1}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+@media (max-width:560px){
+  .tables{grid-template-columns:repeat(5,1fr);gap:7px}
+  .tb{border-radius:16px;border-width:3px}
+  .tb small{display:none}
+  .card{padding:16px;border-radius:22px}
+  .answers{gap:6px}
+  .ans{border-width:3px;border-radius:14px;padding:6px 2px 8px}
+  .progress i{width:24px;height:24px;font-size:12px}
+}
+@media print{
+  body{background:#fff}
+  .top,.row,.games{display:none!important}
+  .ans{box-shadow:none;animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== INICI ===== -->
+  <section class="screen active" id="s-start">
+    <div class="top">
+      <a class="iconbtn" href="index.html" title="Tornar a l'índex">🏠</a>
+      <span class="badge">Matemàtiques · 3r</span>
+      <span class="spacer"></span>
+      <button class="iconbtn sndbtn" aria-label="So">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="icon">📝</div>
+      <h1>Prova de <span>taules</span></h1>
+      <p>Ixen les 10 multiplicacions d'una taula. Escriu el resultat en el teu full!</p>
+    </div>
+    <div class="card">
+      <h2>1. Tria la taula</h2>
+      <div class="tables" id="tables"></div>
+
+      <h2 class="sec">2. Temps per a cada multiplicació</h2>
+      <p class="help">Quants segons es veurà cada multiplicació abans que isca la següent.</p>
+      <div class="time">
+        <div class="stepper">
+          <button id="minus" aria-label="Menys segons">−</button>
+          <div class="secs"><span id="secs">5</span><small>segons</small></div>
+          <button id="plus" aria-label="Més segons">+</button>
+        </div>
+      </div>
+      <div class="presets" id="presets"></div>
+
+      <div class="center" style="margin-top:24px"><button class="btn big" id="startBtn">▶ Començar la prova</button></div>
+    </div>
+    <div class="games">Més jocs: <a href="matematiques-taules.html">⏱️ Contra rellotge</a><a href="matematiques-globus.html">🎈 Globus</a><a href="matematiques-memory.html">🃏 Memory</a><a href="matematiques-carrera.html">🏁 Carrera</a><a class="cur" href="matematiques-prova.html">📝 Prova</a></div>
+  </section>
+
+  <!-- ===== PROVA ===== -->
+  <section class="screen" id="s-test">
+    <div class="top">
+      <button class="iconbtn" id="quitBtn" aria-label="Eixir">✖</button>
+      <span class="spacer"></span>
+      <span class="pill" id="info">Taula del 2 · 5 s</span>
+      <span class="spacer"></span>
+      <button class="iconbtn sndbtn" aria-label="So">🔊</button>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <!-- ===== RESPOSTES ===== -->
+  <section class="screen" id="s-answers">
+    <div class="top">
+      <button class="iconbtn" id="backBtn" aria-label="Tornar a l'inici">⬅</button>
+      <span class="spacer"></span>
+      <span class="pill" id="info2"></span>
+      <span class="spacer"></span>
+    </div>
+    <div class="card">
+      <h2 style="text-align:center">✅ Respostes</h2>
+      <p class="help" style="text-align:center;margin:0">En l'ordre en què han eixit. Comprova-les amb el teu full!</p>
+      <div class="answers" id="answers"></div>
+      <div class="row">
+        <button class="btn alt" id="newBtn">⚙️ Canviar taula o temps</button>
+        <button class="btn" id="againBtn">🔁 Una altra prova</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== Configuració (es pot canviar) ===== */
+const TABLES=[1,2,3,4,5,6,7,8,9,10];
+const PRESETS=[3,5,8,10,15];
+const MIN_S=1, MAX_S=60;
+const COLORS=['#94a3b8','#3a86ff','#06b6a4','#2fbf71','#84cc16','#f59e0b','#fb8500','#e63950','#db2777','#8f5cf7'];
+
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const KEY='mates3-prova';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+if(!P.table)P.table=2;if(!P.secs)P.secs=5;
+let SH={};try{SH=JSON.parse(localStorage.getItem('mates3-taules')||'{}')}catch(e){}
+if(SH.sound===undefined)SH.sound=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const saveSnd=()=>{try{const c=JSON.parse(localStorage.getItem('mates3-taules')||'{}');c.sound=SH.sound;localStorage.setItem('mates3-taules',JSON.stringify(c))}catch(e){}};
+
+/* ===== so ===== */
+const Sound={ctx:null,play(n,type='sine',vol=.16){if(!SH.sound)return;try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)();const t0=this.ctx.currentTime;
+  n.forEach(([f,s,d])=>{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(vol,t0+s+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t0+s+d);o.connect(g).connect(this.ctx.destination);o.start(t0+s);o.stop(t0+s+d+.05);});}catch(e){}},
+  pick(){this.play([[520,0,.06]],'sine',.08)},next(){this.play([[660,0,.12]],'triangle',.12)},end(){this.play([[523,0,.15],[659,.13,.15],[784,.26,.3]],'triangle',.18)}};
+function updSnd(){document.querySelectorAll('.sndbtn').forEach(b=>b.textContent=SH.sound?'🔊':'🔇')}
+document.querySelectorAll('.sndbtn').forEach(b=>b.onclick=()=>{SH.sound=!SH.sound;saveSnd();updSnd();Sound.pick();});
+
+/* ===== pantalla d'inici ===== */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const s=$(id);void s.offsetWidth;s.classList.add('active');scrollTo({top:0});}
+function renderStart(){
+  const w=$('#tables');w.innerHTML='';
+  TABLES.forEach((t,i)=>{const b=el('button','tb',`${t}<small>taula del ${t}</small>`);b.dataset.t=t;b.style.setProperty('--tc',COLORS[i]);b.style.animationDelay=(i*.04)+'s';
+    b.onclick=()=>{P.table=t;save();updStart();Sound.pick();};w.appendChild(b);});
+  const pr=$('#presets');pr.innerHTML='';
+  PRESETS.forEach(s=>{const b=el('button','',`${s} s`);b.dataset.s=s;b.onclick=()=>{P.secs=s;save();updStart();Sound.pick();};pr.appendChild(b);});
+  updStart();
+}
+// només canvia el que està marcat (sense tornar a dibuixar ni repetir l'animació)
+function updStart(){
+  document.querySelectorAll('#tables .tb').forEach(b=>b.classList.toggle('on',+b.dataset.t===P.table));
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.s===P.secs));
+  $('#secs').textContent=P.secs;
+}
+$('#minus').onclick=()=>{P.secs=Math.max(MIN_S,P.secs-1);save();updStart();Sound.pick();};
+$('#plus').onclick=()=>{P.secs=Math.min(MAX_S,P.secs+1);save();updStart();Sound.pick();};
+$('#startBtn').onclick=()=>{Sound.pick();startTest();};
+
+/* ===== prova ===== */
+let T=null,raf=null;
+function startTest(){
+  // les 10 multiplicacions de la taula, cadascuna una sola vegada i en ordre aleatori
+  T={table:P.table,secs:P.secs,order:shuffle(TABLES),i:-1,paused:false,elapsed:0,last:0};
+  $('#info').textContent=`Taula del ${T.table} · ${T.secs} s`;
+  show('#s-test');renderProgress();
+  // compte enrere abans de començar
+  let c=3;const st=$('#stage');
+  const tick=()=>{if(!T)return;if(c>0){st.innerHTML=`<div class="question in" style="color:var(--mc)">${c}</div><div class="tinfo">Prepara el teu full!</div>`;Sound.pick();c--;T.cd=setTimeout(tick,800);}
+    else next();};
+  tick();
+}
+function renderProgress(){const p=$('#progress');p.innerHTML='';
+  for(let k=0;k<10;k++){p.appendChild(el('i',k<T.i?'done':k===T.i?'cur':'',k+1));}}
+function next(){
+  if(!T)return;T.i++;
+  renderProgress();
+  if(T.i>=10)return;  // (no hauria de passar)
+  const b=T.order[T.i];
+  const last=T.i===9;
+  $('#stage').innerHTML=`<span class="num">${T.i+1} / 10</span>
+    <div class="question in">${T.table} <span class="x">×</span> ${b} <span class="q">= ?</span></div>
+    ${last?'':'<div class="timer"><i id="bar"></i></div><div class="tinfo" id="tinfo"></div>'}
+    <div class="pausebar" id="pausebar"></div>`;
+  Sound.next();
+  if(last){finishShown();return;}
+  T.elapsed=0;T.last=performance.now();T.paused=false;
+  const pb=$('#pausebar');const pbtn=el('button','btn alt','⏸ Pausa');pbtn.onclick=()=>togglePause(pbtn);pb.appendChild(pbtn);
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+function frame(now){
+  if(!T)return;
+  if(!T.paused)T.elapsed+=(now-T.last)/1000;T.last=now;
+  const left=Math.max(0,T.secs-T.elapsed);
+  const bar=$('#bar');if(bar)bar.style.transform=`scaleX(${left/T.secs})`;
+  const ti=$('#tinfo');if(ti)ti.textContent=T.paused?'⏸ En pausa':`La següent en ${Math.ceil(left)} s`;
+  if(left<=0){next();return;}
+  raf=requestAnimationFrame(frame);
+}
+function togglePause(btn){T.paused=!T.paused;btn.textContent=T.paused?'▶ Continuar':'⏸ Pausa';Sound.pick();}
+function finishShown(){
+  // la darrera multiplicació ja ha eixit: es poden veure les respostes
+  const pb=$('#pausebar');
+  pb.insertAdjacentHTML('beforebegin','<div class="finished">🏁 Aquesta és l\'última!</div>');
+  const b=el('button','btn ok big','👀 Veure respostes');b.onclick=()=>{Sound.end();showAnswers();};pb.appendChild(b);
+}
+function showAnswers(){
+  cancelAnimationFrame(raf);
+  $('#info2').textContent=`Taula del ${T.table}`;
+  const w=$('#answers');w.innerHTML='';
+  T.order.forEach((b,k)=>{const d=el('div','ans',`<span class="n">${k+1}</span><span class="op">${T.table} × ${b} =</span><span class="r">${T.table*b}</span>`);
+    d.style.animationDelay=(k*.06)+'s';w.appendChild(d);});
+  show('#s-answers');
+}
+function stop(){if(T){clearTimeout(T.cd);}cancelAnimationFrame(raf);T=null;}
+$('#quitBtn').onclick=()=>{if(T&&T.i<9&&!confirm('Vols eixir de la prova?'))return;stop();renderStart();show('#s-start');};
+$('#backBtn').onclick=$('#newBtn').onclick=()=>{Sound.pick();stop();renderStart();show('#s-start');};
+$('#againBtn').onclick=()=>{Sound.pick();stop();startTest();};
+// si la pestanya es queda en segon pla, el temps no avança de colp
+document.addEventListener('visibilitychange',()=>{if(T)T.last=performance.now();});
+
+updSnd();renderStart();
+</script>
+</body>
+</html>
