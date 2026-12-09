@@ -137,7 +137,6 @@ h2.sec{margin-top:26px}
       <div class="presets" id="presets"></div>
 
       <div class="center" style="margin-top:24px"><button class="btn big" id="startBtn">▶ Començar la prova</button></div>
-      <div class="center" id="lastWrap" style="margin-top:14px"></div>
     </div>
     <div class="games">Més jocs: <a href="matematiques-taules.html">⏱️ Contra rellotge</a><a href="matematiques-globus.html">🎈 Globus</a><a href="matematiques-memory.html">🃏 Memory</a><a href="matematiques-carrera.html">🏁 Carrera</a><a class="cur" href="matematiques-prova.html">📝 Prova</a></div>
   </section>
@@ -169,8 +168,7 @@ h2.sec{margin-top:26px}
       <div class="answers" id="answers"></div>
       <div class="row">
         <button class="btn alt" id="newBtn">⚙️ Canviar taula o temps</button>
-        <button class="btn" id="repeatBtn">🔁 Repetir la mateixa prova</button>
-        <button class="btn ok" id="againBtn">🔀 Fer una prova nova</button>
+        <button class="btn ok" id="againBtn">🔀 Torna a intentar-ho</button>
       </div>
     </div>
   </section>
@@ -211,12 +209,6 @@ function renderStart(){
   const pr=$('#presets');pr.innerHTML='';
   PRESETS.forEach(s=>{const b=el('button','',`${s} s`);b.dataset.s=s;b.onclick=()=>{P.secs=s;save();updStart();Sound.pick();};pr.appendChild(b);});
   updStart();
-  // botó per a repetir l'última prova feta (mateixa taula, temps i ordre)
-  const lw=$('#lastWrap');lw.innerHTML='';
-  if(P.last&&P.last.order&&P.last.order.length===10){
-    const b=el('button','btn alt',`🔁 Repetir l'última prova <small style="font-weight:600;opacity:.75">(taula del ${P.last.table} · ${P.last.secs} s)</small>`);
-    b.onclick=()=>{Sound.pick();startTest(P.last);};lw.appendChild(b);
-  }
 }
 // només canvia el que està marcat (sense tornar a dibuixar ni repetir l'animació)
 function updStart(){
@@ -236,7 +228,6 @@ function startTest(same){
   const order=same?[...same.order]:shuffle(TABLES);
   const table=same?same.table:P.table, secs=same?same.secs:P.secs;
   T={table,secs,order,i:-1,paused:false,elapsed:0,last:0};
-  P.last={table,secs,order};save();   // es guarda per a poder repetir-la (també un altre dia)
   $('#info').textContent=`Taula del ${T.table} · ${T.secs} s`;
   show('#s-test');renderProgress();
   // compte enrere abans de començar
@@ -277,7 +268,10 @@ function finishShown(){
   // la darrera multiplicació ja ha eixit: es poden veure les respostes
   const pb=$('#pausebar');
   pb.insertAdjacentHTML('beforebegin','<div class="finished">🏁 Aquesta és l\'última!</div>');
-  const b=el('button','btn ok big','👀 Veure respostes');b.onclick=()=>{Sound.end();showAnswers();};pb.appendChild(b);
+  // dues opcions: repetir la mateixa prova (mateix ordre) o veure les respostes
+  const r=el('button','btn big','🔁 Repetir la prova');r.onclick=()=>{Sound.pick();const t={table:T.table,secs:T.secs,order:T.order};stop();startTest(t);};
+  const b=el('button','btn ok big','👀 Veure les respostes');b.onclick=()=>{Sound.end();showAnswers();};
+  pb.classList.add('two');pb.append(r,b);
 }
 function showAnswers(){
   cancelAnimationFrame(raf);
@@ -291,7 +285,7 @@ function stop(){if(T){clearTimeout(T.cd);}cancelAnimationFrame(raf);T=null;}
 $('#quitBtn').onclick=()=>{if(T&&T.i<9&&!confirm('Vols eixir de la prova?'))return;stop();renderStart();show('#s-start');};
 $('#backBtn').onclick=$('#newBtn').onclick=()=>{Sound.pick();stop();renderStart();show('#s-start');};
 $('#againBtn').onclick=()=>{Sound.pick();const t=T;stop();P.table=t?t.table:P.table;P.secs=t?t.secs:P.secs;save();startTest();};
-$('#repeatBtn').onclick=()=>{Sound.pick();const t=T?{table:T.table,secs:T.secs,order:T.order}:P.last;stop();startTest(t);};
+
 // si la pestanya es queda en segon pla, el temps no avança de colp
 document.addEventListener('visibilitychange',()=>{if(T)T.last=performance.now();});
 
