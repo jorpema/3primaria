@@ -58,6 +58,7 @@ h1 span{color:var(--mc)}
 .speed{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
 .speed input{width:min(320px,60vw);accent-color:var(--mc);height:30px}
 .speed .lbl{font-weight:700;min-width:96px;text-align:center;font-size:19px}
+#voiceSel{font-family:inherit;font-size:18px;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;background:#fff;max-width:100%}
 .voicewarn{display:none;margin-top:10px;background:#fff4d6;border:3px dashed #e0a800;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center}
 .dim{opacity:.4;pointer-events:none}
 
@@ -162,11 +163,14 @@ h1 span{color:var(--mc)}
         <div class="voicewarn" id="voiceWarn">⚠️ Aquest dispositiu no té veu en valencià/català. Es llegirà amb la veu que tinga disponible.</div>
       </div>
       <div class="blk" id="speedBlk">
-        <h2>3. Velocitat de lectura</h2>
+        <h2>3. Veu i velocitat de lectura</h2>
         <div class="speed">
           <span>🐢</span><input type="range" id="speed" min="0.5" max="1.5" step="0.1"><span>🐇</span>
           <span class="lbl" id="speedLbl">Normal</span>
           <button class="btn alt sm" id="testVoice">🔊 Prova</button>
+        </div>
+        <div class="speed" id="voiceRow" style="margin-top:12px;display:none">
+          <span style="font-weight:600">Veu:</span><select id="voiceSel"></select>
         </div>
       </div>
       <div class="row" style="margin-top:28px"><button class="btn big" id="startBtn">▶ Començar</button></div>
@@ -305,17 +309,27 @@ const Snd={ctx:null,play(n,type='sine',vol=.15){try{this.ctx=this.ctx||new(windo
   pass(){this.play([[520,0,.1],[520,.12,.1]],'sine',.1)},tick(){this.play([[900,0,.05]],'sine',.06)},
   end(){this.play([[523,0,.15],[659,.13,.15],[784,.26,.15],[1047,.4,.4]],'triangle',.16)},cd(){this.play([[440,0,.12]],'sine',.12)},go(){this.play([[880,0,.25]],'sine',.14)}};
 
-/* ===== veu ===== */
-const Voice={v:null,ok:'speechSynthesis' in window,
-  pick(){if(!this.ok)return;const vs=speechSynthesis.getVoices();
-    this.v=vs.find(v=>/^ca(-|_|$)/i.test(v.lang))||vs.find(v=>/catal|valenci/i.test(v.name))||null;
-    $('#voiceWarn').style.display=(vs.length&&!this.v&&S.voice)?'block':'none';},
+/* ===== veu =====
+   Igual que en els jocs d'infantil: es busca la veu en el moment de parlar
+   (així no falla si el navegador carrega les veus tard) i es prefereixen les veus locals. */
+const BASE_RATE=.85;   // velocitat "Normal"
+const Voice={list:[],ok:'speechSynthesis' in window,
+  init(){if(!this.ok)return;const f=()=>{this.list=speechSynthesis.getVoices();renderVoices();};f();
+    speechSynthesis.addEventListener?.('voiceschanged',f);setTimeout(f,800);setTimeout(f,2500);},
+  ca(){if(this.ok&&!this.list.length)this.list=speechSynthesis.getVoices();
+    return this.list.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith('ca'));},
+  find(){const L=this.ca();
+    return L.find(v=>v.name===S.voiceName)||L.find(v=>/valenci/i.test(v.name+v.lang))||L.find(v=>v.localService)||L[0]||null;},
   speak(txt){if(!this.ok||!S.voice)return;speechSynthesis.cancel();
-    setTimeout(()=>{const u=new SpeechSynthesisUtterance(txt);u.lang='ca-ES';if(this.v)u.voice=this.v;u.rate=S.rate;speechSynthesis.speak(u);},60);},
+    setTimeout(()=>{const u=new SpeechSynthesisUtterance(txt);const v=this.find();if(v)u.voice=v;u.lang='ca-ES';u.rate=BASE_RATE*S.rate;u.pitch=1;speechSynthesis.speak(u);},60);},
   stop(){if(this.ok)speechSynthesis.cancel();},
   unlock(){if(!this.ok)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}};
-if(Voice.ok){Voice.pick();speechSynthesis.onvoiceschanged=()=>Voice.pick();}
-
+function renderVoices(){
+  const L=Voice.ca(),sel=$('#voiceSel'),cur=Voice.find();
+  $('#voiceWarn').style.display=(Voice.ok&&Voice.list.length&&!L.length&&S.voice)?'block':'none';
+  $('#voiceRow').style.display=L.length>1?'':'none';
+  sel.innerHTML='';L.forEach(v=>{const o=el('option','',v.name.replace(/^Microsoft |^Google /,'')+(v.localService?'':' (en línia)'));o.value=v.name;if(cur&&v.name===cur.name)o.selected=true;sel.appendChild(o);});
+}
 /* ===== configuració ===== */
 $('#topic').textContent=TOPIC;$('#topic2').textContent='Passaparaula';
 function renderSetup(){
@@ -325,13 +339,14 @@ function renderSetup(){
   document.querySelectorAll('#voiceOpt button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.voice));
   $('#speedBlk').classList.toggle('dim',!S.voice);
   $('#speed').value=S.rate;$('#speed2').value=S.rate;$('#speedLbl').textContent=speedName(S.rate);
-  Voice.pick();
+  renderVoices();
 }
 function speedName(r){return r<=.65?'Molt lenta':r<=.85?'Lenta':r<1.15?'Normal':r<1.35?'Ràpida':'Molt ràpida';}
 tap($('#minus'),()=>{S.secs=Math.max(MIN_T,S.secs-10);save();renderSetup();Snd.tick();});
 tap($('#plus'),()=>{S.secs=Math.min(MAX_T,S.secs+10);save();renderSetup();Snd.tick();});
 document.querySelectorAll('#voiceOpt button').forEach(b=>tap(b,()=>{S.voice=b.dataset.v==='1';save();renderSetup();Snd.tick();}));
 const setRate=v=>{S.rate=+v;save();$('#speed').value=S.rate;$('#speed2').value=S.rate;$('#speedLbl').textContent=speedName(S.rate);};
+$('#voiceSel').addEventListener('change',e=>{S.voiceName=e.target.value;save();Voice.speak('Hola! Jo llegiré les preguntes.');});
 $('#speed').addEventListener('input',e=>setRate(e.target.value));
 $('#speed2').addEventListener('input',e=>setRate(e.target.value));
 $('#speed2').addEventListener('change',()=>{if(G&&G.mode==='play')readCur();});
@@ -460,7 +475,7 @@ function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWid
   let t=0;const f=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});
     if(++t<240)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);};f();}
 
-renderSetup();
+Voice.init();renderSetup();
 </script>
 </body>
 </html>
