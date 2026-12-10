@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repassem! · 3r de Primària</title>
-<meta name="description" content="Activitats interactives per a repassar: Coneixement del Medi i Lengua Castellana de 3r de Primària.">
+<meta name="description" content="Activitats interactives per a repassar: Coneixement del Medi, Lengua Castellana i Matemàtiques de 3r de Primària.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,6 +41,10 @@ h1 span{display:inline-block;animation:pop .6s cubic-bezier(.2,.9,.3,1.6) both}
 .go{margin-top:8px;background:var(--c);color:#fff;font-weight:700;font-size:20px;border:3px solid var(--ink);border-radius:16px;padding:9px 20px;box-shadow:0 5px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.18)}
 @keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 .foot{margin-top:40px;color:var(--muted);font-size:15px}
+.panel{display:none}.panel.on{display:block}
+.back{display:inline-block;margin:0 0 14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:18px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:0 4px 0 var(--ink)}
+.back:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ptitle{font-size:clamp(26px,4.5vw,38px);margin:0 0 22px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -49,59 +53,104 @@ h1 span{display:inline-block;animation:pop .6s cubic-bezier(.2,.9,.3,1.6) both}
   <h1><span>Repassem!</span></h1>
   <p class="sub">Activitats interactives · 3r de Primària</p>
 
-  <div class="cards">
-    <a class="card" href="medi-unitat1.html" style="--c:#2fbf71">
-      <div class="icon">🌱</div>
-      <span class="u">Unitat 1</span>
-      <h2>Coneixement del Medi</h2>
-      <p>Les persones som éssers vius</p>
-      <span class="go">Entrar ➜</span>
-    </a>
-    <a class="card" href="castellano-unidades1-2.html" style="--c:#e63950">
-      <div class="icon">📚</div>
-      <span class="u">Repaso</span>
-      <h2>Lengua Castellana</h2>
-      <p>Sonidos K, G suave y G fuerte · Sinónimos y antónimos · Palabras polisémicas · Comprensión lectora · El poema</p>
-      <span class="go">Entrar ➜</span>
-    </a>
-    <a class="card" href="matematiques-taules.html" style="--c:#7c3aed">
-      <div class="icon">⏱️</div>
-      <span class="u">Taules de multiplicar</span>
-      <h2>Contra rellotge</h2>
-      <p>Tria el resultat abans que s'acabe el temps</p>
-      <span class="go">Jugar ➜</span>
-    </a>
-    <a class="card" href="matematiques-globus.html" style="--c:#0ea5e9">
-      <div class="icon">🎈</div>
-      <span class="u">Taules de multiplicar</span>
-      <h2>Pluja de globus</h2>
-      <p>Punxa el globus amb el resultat correcte</p>
-      <span class="go">Jugar ➜</span>
-    </a>
-    <a class="card" href="matematiques-memory.html" style="--c:#f97316">
-      <div class="icon">🃏</div>
-      <span class="u">Taules de multiplicar</span>
-      <h2>Memory</h2>
-      <p>Troba les parelles de multiplicació i resultat</p>
-      <span class="go">Jugar ➜</span>
-    </a>
-    <a class="card" href="matematiques-carrera.html" style="--c:#16a34a">
-      <div class="icon">🏁</div>
-      <span class="u">Taules · 2 jugadors</span>
-      <h2>La carrera</h2>
-      <p>Qui contesta primer fa avançar el seu cotxe</p>
-      <span class="go">Jugar ➜</span>
-    </a>
-    <a class="card" href="matematiques-prova.html" style="--c:#db2777">
-      <div class="icon">📝</div>
-      <span class="u">Taules de multiplicar</span>
-      <h2>Prova</h2>
-      <p>Les 10 multiplicacions d'una taula, una a una, i al final les respostes</p>
-      <span class="go">Començar ➜</span>
-    </a>
+  <!-- ===== Matèries ===== -->
+  <div class="panel" id="p-home">
+    <div class="cards">
+      <a class="card" href="#medi" style="--c:#2fbf71">
+        <div class="icon">🌱</div>
+        <span class="u">2 activitats</span>
+        <h2>Coneixement del Medi</h2>
+        <p>Les persones som éssers vius · Passaparaula: màquines i energia</p>
+        <span class="go">Entrar ➜</span>
+      </a>
+      <a class="card" href="castellano-unidades1-2.html" style="--c:#e63950">
+        <div class="icon">📚</div>
+        <span class="u">Repaso</span>
+        <h2>Lengua Castellana</h2>
+        <p>Sonidos K, G suave y G fuerte · Sinónimos y antónimos · Palabras polisémicas · Comprensión lectora · El poema</p>
+        <span class="go">Entrar ➜</span>
+      </a>
+      <a class="card" href="#mates" style="--c:#7c3aed">
+        <div class="icon">✖️</div>
+        <span class="u">5 jocs</span>
+        <h2>Matemàtiques</h2>
+        <p>Taules de multiplicar: contra rellotge, globus, memory, carrera i prova</p>
+        <span class="go">Entrar ➜</span>
+      </a>
+    </div>
+    <p class="foot">Tria una assignatura per a començar 👆</p>
   </div>
 
-  <p class="foot">Tria una assignatura per a començar 👆</p>
+  <!-- ===== Medi ===== -->
+  <div class="panel" id="p-medi">
+    <a class="back" href="#">⬅ Totes les assignatures</a>
+    <h2 class="ptitle" style="--c:#2fbf71">🌱 Coneixement del Medi</h2>
+    <div class="cards">
+      <a class="card" href="medi-unitat1.html" style="--c:#2fbf71">
+        <div class="icon">🫀</div>
+        <span class="u">Unitat 1</span>
+        <h2>Les persones som éssers vius</h2>
+        <p>Activitats per a repassar la unitat</p>
+        <span class="go">Entrar ➜</span>
+      </a>
+      <a class="card" href="medi-passaparaula.html" style="--c:#0ea5e9">
+        <div class="icon">🔤</div>
+        <span class="u">Pàg. 194-201</span>
+        <h2>Passaparaula</h2>
+        <p>Rosco de màquines, energia i la seua evolució</p>
+        <span class="go">Jugar ➜</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== Matemàtiques ===== -->
+  <div class="panel" id="p-mates">
+    <a class="back" href="#">⬅ Totes les assignatures</a>
+    <h2 class="ptitle" style="--c:#7c3aed">✖️ Matemàtiques · Taules de multiplicar</h2>
+    <div class="cards">
+      <a class="card" href="matematiques-taules.html" style="--c:#7c3aed">
+        <div class="icon">⏱️</div>
+        <span class="u">Taules de multiplicar</span>
+        <h2>Contra rellotge</h2>
+        <p>Tria el resultat abans que s'acabe el temps</p>
+        <span class="go">Jugar ➜</span>
+      </a>
+      <a class="card" href="matematiques-globus.html" style="--c:#0ea5e9">
+        <div class="icon">🎈</div>
+        <span class="u">Taules de multiplicar</span>
+        <h2>Pluja de globus</h2>
+        <p>Punxa el globus amb el resultat correcte</p>
+        <span class="go">Jugar ➜</span>
+      </a>
+      <a class="card" href="matematiques-memory.html" style="--c:#f97316">
+        <div class="icon">🃏</div>
+        <span class="u">Taules de multiplicar</span>
+        <h2>Memory</h2>
+        <p>Troba les parelles de multiplicació i resultat</p>
+        <span class="go">Jugar ➜</span>
+      </a>
+      <a class="card" href="matematiques-carrera.html" style="--c:#16a34a">
+        <div class="icon">🏁</div>
+        <span class="u">Taules · 2 jugadors</span>
+        <h2>La carrera</h2>
+        <p>Qui contesta primer fa avançar el seu cotxe</p>
+        <span class="go">Jugar ➜</span>
+      </a>
+      <a class="card" href="matematiques-prova.html" style="--c:#db2777">
+        <div class="icon">📝</div>
+        <span class="u">Taules de multiplicar</span>
+        <h2>Prova</h2>
+        <p>Les 10 multiplicacions d'una taula, una a una, i al final les respostes</p>
+        <span class="go">Començar ➜</span>
+      </a>
+    </div>
+  </div>
 </div>
+<script>
+// mostra la pàgina de la matèria segons l'adreça (#medi, #mates); així el botó "enrere" funciona
+function route(){const h=location.hash.replace('#','');const id=document.getElementById('p-'+h)?'p-'+h:'p-home';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));scrollTo({top:0});}
+addEventListener('hashchange',route);route();
+</script>
 </body>
 </html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ca" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passaparaula · Màquines i energia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔤</text></svg>">
+<style>
+:root{--ink:#2b2d42;--muted:#6b6f80;--bg:#fff7ec;--mc:#0ea5e9;--pend:#3a86ff;--cur:#ffbe0b;--good:#2fbf71;--bad:#e63950}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(circle at 8% 10%,#d6ecff 0 130px,transparent 131px),radial-gradient(circle at 94% 22%,#ffe3b0 0 160px,transparent 161px),
+  radial-gradient(circle at 90% 92%,#d8f3e4 0 150px,transparent 151px),radial-gradient(circle at 6% 88%,#ffd9de 0 130px,transparent 131px);background-attachment:fixed}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.spacer{flex:1}
+.iconbtn{width:48px;height:48px;border-radius:14px;border:3px solid var(--ink);background:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--ink);text-decoration:none;color:var(--ink);flex:none}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pill{background:var(--mc);color:#fff;font-weight:600;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:16px}
+.screen{display:none}.screen.active{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{text-align:center;font-size:clamp(32px,6vw,56px);margin:4px 0 2px;line-height:1.05}
+h1 span{color:var(--mc)}
+.lead{text-align:center;color:var(--muted);font-size:19px;margin:0 0 18px}
+.card{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:22px}
+.setup{max-width:680px;margin:0 auto}
+.setup h2{font-size:24px;margin:0 0 10px}
+.setup .blk+.blk{margin-top:26px}
+.help{color:var(--muted);font-size:16px;margin:-4px 0 12px}
+.btn{cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:12px 22px;font-size:21px;font-weight:700;background:var(--mc);color:#fff;box-shadow:0 6px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.18);font-family:inherit;transition:transform .12s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink);text-shadow:none}
+.btn.big{font-size:28px;padding:14px 36px}
+.btn.sm{font-size:17px;padding:8px 14px;border-width:3px;box-shadow:0 4px 0 var(--ink);border-radius:14px}
+.btn.sm:active{box-shadow:0 1px 0 var(--ink);transform:translateY(3px)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.center{text-align:center}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+/* stepper */
+.stepper{display:flex;align-items:center;justify-content:center;gap:20px}
+.stepper button{width:60px;height:60px;border-radius:50%;border:4px solid var(--ink);background:#fff;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 var(--ink);font-family:inherit;color:var(--ink)}
+.stepper button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.stepper .val{min-width:150px;text-align:center}
+.stepper .val b{display:block;font-size:56px;line-height:1;color:var(--mc)}
+.stepper .val small{color:var(--muted);font-size:16px}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.presets button{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:6px 14px;font-size:18px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.presets button.on{background:var(--mc);color:#fff}
+/* switch */
+.opt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.opt button{flex:1 1 220px;border:4px solid var(--ink);background:#fff;border-radius:18px;padding:12px;font-size:19px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 4px 0 var(--ink);text-align:center}
+.opt button small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.opt button.on{background:#e0f2fe;outline:4px solid var(--mc);outline-offset:-10px}
+.speed{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.speed input{width:min(320px,60vw);accent-color:var(--mc);height:30px}
+.speed .lbl{font-weight:700;min-width:96px;text-align:center;font-size:19px}
+.voicewarn{display:none;margin-top:10px;background:#fff4d6;border:3px dashed #e0a800;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center}
+.dim{opacity:.4;pointer-events:none}
+
+/* ===== joc ===== */
+.game{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+@media (min-width:900px) and (orientation:landscape),(min-width:1050px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.roscoWrap{display:flex;justify-content:center}
+.rosco{position:relative;width:min(92vw,560px,72vh);aspect-ratio:1}
+.lt{position:absolute;width:11.5%;aspect-ratio:1;margin:-5.75% 0 0 -5.75%;border-radius:50%;border:3px solid var(--ink);background:var(--pend);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:clamp(15px,3.4vw,27px);box-shadow:0 3px 0 var(--ink);transition:background .25s,transform .25s;text-shadow:0 2px 0 rgba(0,0,0,.2);user-select:none}
+.lt.cur{background:var(--cur);color:var(--ink);text-shadow:none;transform:scale(1.28);z-index:2;animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(255,190,11,.45),0 3px 0 var(--ink)}}
+.lt.ok{background:var(--good)}
+.lt.ko{background:var(--bad)}
+.lt.ok.cur,.lt.ko.cur{animation:none}
+.lt.pop{animation:lpop .45s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes lpop{40%{transform:scale(1.45)}}
+.hub{position:absolute;inset:20%;border-radius:50%;background:#fff;border:4px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 -8px 0 #eef2f7}
+.clock{font-size:clamp(40px,10vw,78px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad);animation:tick 1s steps(2) infinite}
+@keyframes tick{50%{transform:scale(1.07)}}
+.clock.stop{color:var(--muted)}
+.scores{display:flex;gap:10px;font-size:clamp(17px,3.2vw,24px);font-weight:700}
+.scores span{border:3px solid var(--ink);border-radius:12px;padding:1px 10px;color:#fff}
+.scores .s1{background:var(--good)}.scores .s2{background:var(--bad)}.scores .s3{background:var(--pend)}
+.hubmsg{font-size:clamp(13px,2.4vw,16px);color:var(--muted);font-weight:600;text-align:center;padding:0 10px}
+.overlay{position:absolute;inset:20%;border-radius:50%;display:none;place-items:center;background:var(--cur);border:4px solid var(--ink);font-size:clamp(70px,18vw,140px);font-weight:700;z-index:5}
+.overlay.on{display:grid;animation:cd .8s ease both}
+@keyframes cd{from{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}to{transform:scale(1)}}
+
+.qcard{display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;align-items:center;gap:12px}
+.qletter{width:72px;height:72px;flex:none;border-radius:50%;border:4px solid var(--ink);background:var(--cur);display:grid;place-items:center;font-size:42px;font-weight:700;box-shadow:0 4px 0 var(--ink)}
+.qtype{font-size:22px;font-weight:700}
+.qtype small{display:block;color:var(--muted);font-weight:500;font-size:15px}
+.qtext{font-size:clamp(21px,2.8vw,28px);line-height:1.35;min-height:3.2em}
+.qtext.in{animation:fade .35s ease both}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sol{display:none;background:#f1f5f9;border:3px dashed var(--muted);border-radius:14px;padding:8px 12px;font-size:20px}
+.sol.on{display:block}
+.sol b{color:var(--good)}
+.sol.bad{background:#ffe4e8;border-color:var(--bad)}
+.sol.bad b{color:var(--bad)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.act{cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:14px 6px;font-size:clamp(17px,2.4vw,22px);font-weight:700;color:#fff;box-shadow:0 6px 0 var(--ink);
+  text-shadow:0 2px 0 rgba(0,0,0,.2);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;touch-action:manipulation}
+.act .e{font-size:30px}
+.act:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.act.okb{background:var(--good)}.act.kob{background:var(--bad)}.act.pab{background:var(--pend)}
+.act[disabled]{opacity:.35;pointer-events:none}
+.contbox{display:none;text-align:center}
+.contbox.on{display:block}
+.keys{color:var(--muted);font-size:14px;text-align:center}
+.keys kbd{border:2px solid var(--muted);border-radius:6px;padding:0 6px;font-family:inherit;font-weight:700}
+.minispeed{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);font-weight:600}
+.minispeed input{width:120px;accent-color:var(--mc)}
+
+/* resultats */
+.big3{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 18px}
+.big3 div{border:4px solid var(--ink);border-radius:20px;padding:10px 20px;color:#fff;text-align:center;box-shadow:0 5px 0 var(--ink);min-width:120px}
+.big3 b{display:block;font-size:44px;line-height:1}
+.big3 .g{background:var(--good)}.big3 .r{background:var(--bad)}.big3 .p{background:var(--pend)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.li{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;background:#fff;animation:fade .3s ease both}
+.li i{font-style:normal;width:36px;height:36px;flex:none;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;color:#fff;font-weight:700;background:var(--pend)}
+.li.ok i{background:var(--good)}.li.ko i{background:var(--bad)}
+.li span{font-size:18px;font-weight:600}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:700px) and (orientation:portrait){.rosco{width:min(86vw,46vh)}.qletter{width:56px;height:56px;font-size:32px}}
+@media (pointer:coarse){.keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <!-- ===== Configuració ===== -->
+  <section class="screen active" id="s-setup">
+    <div class="top">
+      <a class="iconbtn" href="index.html#medi" title="Tornar a l'índex">🏠</a>
+      <span class="pill">Coneixement del Medi · 3r</span>
+      <span class="spacer"></span>
+    </div>
+    <h1>🔤 Passa<span>paraula</span></h1>
+    <p class="lead" id="topic"></p>
+    <div class="card setup">
+      <div class="blk">
+        <h2>1. Temps per a fer el rosco</h2>
+        <div class="stepper">
+          <button id="minus" aria-label="Menys temps">−10</button>
+          <div class="val"><b id="secsLbl">3:00</b><small>minuts : segons</small></div>
+          <button id="plus" aria-label="Més temps">+10</button>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="blk">
+        <h2>2. Qui llig les preguntes?</h2>
+        <div class="opt" id="voiceOpt">
+          <button data-v="1">🔊 L'aplicació<small>Les llig en veu alta</small></button>
+          <button data-v="0">🧑‍🏫 Jo mateix/a<small>Sense veu: les llig el mestre</small></button>
+        </div>
+        <div class="voicewarn" id="voiceWarn">⚠️ Aquest dispositiu no té veu en valencià/català. Es llegirà amb la veu que tinga disponible.</div>
+      </div>
+      <div class="blk" id="speedBlk">
+        <h2>3. Velocitat de lectura</h2>
+        <div class="speed">
+          <span>🐢</span><input type="range" id="speed" min="0.5" max="1.5" step="0.1"><span>🐇</span>
+          <span class="lbl" id="speedLbl">Normal</span>
+          <button class="btn alt sm" id="testVoice">🔊 Prova</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:28px"><button class="btn big" id="startBtn">▶ Començar</button></div>
+    </div>
+  </section>
+
+  <!-- ===== Joc ===== -->
+  <section class="screen" id="s-game">
+    <div class="top">
+      <button class="iconbtn" id="quitBtn" title="Eixir">✖</button>
+      <span class="pill" id="topic2"></span>
+      <span class="spacer"></span>
+      <button class="iconbtn" id="pauseBtn" title="Pausa">⏸</button>
+      <button class="iconbtn" id="voiceBtn" title="Veu sí/no">🔊</button>
+    </div>
+    <div class="game">
+      <div class="roscoWrap">
+        <div class="rosco" id="rosco">
+          <div class="hub">
+            <div class="clock" id="clock">3:00</div>
+            <div class="scores"><span class="s1" id="nOk">0</span><span class="s2" id="nKo">0</span><span class="s3" id="nPend">26</span></div>
+            <div class="hubmsg" id="hubmsg"></div>
+          </div>
+          <div class="overlay" id="overlay"></div>
+        </div>
+      </div>
+      <div class="card qcard">
+        <div class="qhead">
+          <div class="qletter" id="qLetter">A</div>
+          <div class="qtype" id="qType">Comença per la A<small></small></div>
+        </div>
+        <div class="qtext" id="qText">Prepareu-vos…</div>
+        <div class="sol" id="sol"></div>
+        <div class="tools">
+          <button class="btn alt sm" id="rereadBtn">🔊 Tornar a llegir</button>
+          <button class="btn alt sm" id="solBtn">👁 Solució</button>
+          <button class="btn alt sm" id="undoBtn" disabled>↶ Desfer</button>
+          <span class="spacer"></span>
+          <label class="minispeed" id="miniSpeed">🐢<input type="range" id="speed2" min="0.5" max="1.5" step="0.1">🐇</label>
+        </div>
+        <div class="acts" id="acts">
+          <button class="act okb" id="okBtn"><span class="e">✅</span>Correcte</button>
+          <button class="act kob" id="koBtn"><span class="e">❌</span>Incorrecte</button>
+          <button class="act pab" id="passBtn"><span class="e">⏭️</span>Passa paraula</button>
+        </div>
+        <div class="contbox" id="contBox">
+          <p style="margin:0 0 10px;font-size:18px;color:var(--muted)" id="contMsg">⏸ El temps està parat.</p>
+          <button class="btn big" id="contBtn">▶ Continuar</button>
+        </div>
+        <div class="keys">Teclat: <kbd>C</kbd> correcte · <kbd>X</kbd> incorrecte · <kbd>P</kbd> passa paraula · <kbd>Espai</kbd> continuar</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Resultats ===== -->
+  <section class="screen" id="s-end">
+    <div class="top">
+      <a class="iconbtn" href="index.html#medi" title="Tornar a l'índex">🏠</a>
+      <span class="spacer"></span>
+    </div>
+    <h1 id="endTitle">🏁 Fi del rosco!</h1>
+    <p class="lead" id="endSub"></p>
+    <div class="big3">
+      <div class="g"><b id="eOk">0</b>encerts</div>
+      <div class="r"><b id="eKo">0</b>errades</div>
+      <div class="p"><b id="ePend">0</b>sense contestar</div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 12px;text-align:center">📋 Solucions</h2>
+      <div class="list" id="list"></div>
+      <div class="row">
+        <button class="btn alt" id="setupBtn">⚙️ Canviar el temps</button>
+        <button class="btn" id="againBtn">🔁 Tornar a jugar</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   PREGUNTES DEL ROSCO  (es poden canviar ací)
+   t: 'c' = "Comença per la…"   'n' = "Conté la…"
+   a: solució (la veu el professor amb el botó 👁 i al final)
+   ===================================================================== */
+const TOPIC='Màquines, energia i la seua evolució (pàg. 194-201)';
+const ROSCO=[
+ {l:'A',t:'c',q:"Màquina agrícola tradicional que s'empra per a preparar la terra per a la sembra.",a:'Arada (aladre)'},
+ {l:'B',t:'c',q:"Cada una de les dues parts d'una palanca que queden als costats del punt de suport.",a:'Braç'},
+ {l:'C',t:'c',q:"Màquina simple formada per una roda amb una canal per la qual passa una corda per a elevar objectes pesants.",a:'Corriola'},
+ {l:'D',t:'c',q:"Canvi que aconsegueix fer la corriola sobre la força exercida per a facilitar l'elevació de càrregues.",a:'Direcció'},
+ {l:'E',t:'c',q:"Forma d'energia investigada per científics com Edison i Tesla a finals del segle XIX i principis del XX.",a:'Electricitat'},
+ {l:'F',t:'c',q:"Acció exercida sobre un objecte que pot modificar la seua forma, moure'l, detindre'l o trencar-lo.",a:'Força'},
+ {l:'G',t:'c',q:"Cognom de Johannes, l'inventor de la impremta en el segle XV.",a:'Gutenberg'},
+ {l:'H',t:'c',q:"Espais sencers que ocupaven els primers ordinadors a mitjan segle XX.",a:'Habitacions'},
+ {l:'I',t:'c',q:"Invent del segle XV que va permetre imprimir llibres en comptes de copiar-los a mà un per un.",a:'Impremta'},
+ {l:'J',t:'c',q:"Nom de l'inventor (Watt) que va perfeccionar la màquina de vapor en el segle XVIII.",a:'James'},
+ {l:'K',t:'n',q:"Cognom de Stephanie, la investigadora que va inventar un material d'alta resistència.",a:'Kwolek'},
+ {l:'L',t:'c',q:"Electrodomèstic utilitzat a casa que fa més fàcils les tasques diàries de neteja de la roba.",a:'Llavadora (rentadora)'},
+ {l:'M',t:'c',q:"Objecte que utilitzem per a estalviar temps i esforç en les nostres activitats diàries.",a:'Màquina'},
+ {l:'N',t:'n',q:"Tecnologia que permet programar les màquines perquè tinguen un funcionament autònom.",a:'Informàtica'},
+ {l:'O',t:'c',q:"Dispositiu electrònic que va aparèixer a mitjan segle XX i que hui en dia cap en un telèfon mòbil.",a:'Ordinador'},
+ {l:'P',t:'c',q:"Màquina simple formada per una barra rígida i un punt de suport.",a:'Palanca'},
+ {l:'Q',t:'n',q:"Tècnica mèdica desenvolupada en la sanitat que permet vore l'interior del cos.",a:'Màquina de raigs X (radiografia)'},
+ {l:'R',t:'c',q:"Sistema inventat per Marconi al final del segle XIX per a transmetre senyals sense necessitat de cables.",a:'Ràdio'},
+ {l:'S',t:'c',q:"Element central i fix d'una palanca sobre el qual se sosté la barra rígida.",a:'Suport (punt de suport)'},
+ {l:'T',t:'c',q:"Sector de la societat on l'ús de màquines permet dur a terme tasques pesades o perilloses.",a:'Treball'},
+ {l:'U',t:'n',q:"Font d'energia (com el petroli o la gasolina) utilitzada per al funcionament de moltes màquines i vehicles.",a:'Combustible'},
+ {l:'V',t:'c',q:"Tipus de màquina de motor que fa servir l'energia del carbó i que va revolucionar el transport i les fàbriques.",a:'Vapor'},
+ {l:'W',t:'n',q:"Cognom de James, l'inventor de la màquina de vapor del segle XVIII.",a:'Watt'},
+ {l:'X',t:'n',q:"Avanç tecnològic en la sanitat que ajuda les persones amb problemes de mobilitat.",a:'Exoesquelet'},
+ {l:'Y',t:'n',q:"Modalitat de comunicació instantània amb imatge i veu a distància.",a:'Videotrucada (videollamada)'},
+ {l:'Z',t:'n',q:"Acció d'emprar noves fonts d'energia i materials que ha fet evolucionar les màquines.",a:'Modernització'},
+];
+/* ===================================================================== */
+
+// noms de les lletres per a la veu
+const LNAME={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efa',G:'ge',H:'hac',I:'i',J:'jota',K:'ca',L:'ela',M:'ema',N:'ena',O:'o',P:'pe',Q:'cu',R:'erra',S:'essa',T:'te',U:'u',V:'ve',W:'doble ve',X:'ics',Y:'i grega',Z:'zeta'};
+const PRESETS=[60,120,180,240,300];
+const MIN_T=30,MAX_T=600;
+const KEY='medi3-rosco';
+
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const tap=(node,fn)=>{node.addEventListener('click',fn);};
+
+let S={secs:180,voice:true,rate:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ===== so ===== */
+const Snd={ctx:null,play(n,type='sine',vol=.15){try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)();const t0=this.ctx.currentTime;
+  n.forEach(([f,s,d])=>{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(vol,t0+s+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t0+s+d);o.connect(g).connect(this.ctx.destination);o.start(t0+s);o.stop(t0+s+d+.05);});}catch(e){}},
+  ok(){this.play([[660,0,.12],[880,.1,.2]],'triangle')},ko(){this.play([[300,0,.18],[220,.15,.3]],'square',.08)},
+  pass(){this.play([[520,0,.1],[520,.12,.1]],'sine',.1)},tick(){this.play([[900,0,.05]],'sine',.06)},
+  end(){this.play([[523,0,.15],[659,.13,.15],[784,.26,.15],[1047,.4,.4]],'triangle',.16)},cd(){this.play([[440,0,.12]],'sine',.12)},go(){this.play([[880,0,.25]],'sine',.14)}};
+
+/* ===== veu ===== */
+const Voice={v:null,ok:'speechSynthesis' in window,
+  pick(){if(!this.ok)return;const vs=speechSynthesis.getVoices();
+    this.v=vs.find(v=>/^ca(-|_|$)/i.test(v.lang))||vs.find(v=>/catal|valenci/i.test(v.name))||null;
+    $('#voiceWarn').style.display=(vs.length&&!this.v&&S.voice)?'block':'none';},
+  speak(txt){if(!this.ok||!S.voice)return;speechSynthesis.cancel();
+    setTimeout(()=>{const u=new SpeechSynthesisUtterance(txt);u.lang='ca-ES';if(this.v)u.voice=this.v;u.rate=S.rate;speechSynthesis.speak(u);},60);},
+  stop(){if(this.ok)speechSynthesis.cancel();},
+  unlock(){if(!this.ok)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}};
+if(Voice.ok){Voice.pick();speechSynthesis.onvoiceschanged=()=>Voice.pick();}
+
+/* ===== configuració ===== */
+$('#topic').textContent=TOPIC;$('#topic2').textContent='Passaparaula';
+function renderSetup(){
+  $('#secsLbl').textContent=fmt(S.secs);
+  const pr=$('#presets');pr.innerHTML='';
+  PRESETS.forEach(s=>{const b=el('button',s===S.secs?'on':'',fmt(s));tap(b,()=>{S.secs=s;save();renderSetup();Snd.tick();});pr.appendChild(b);});
+  document.querySelectorAll('#voiceOpt button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.voice));
+  $('#speedBlk').classList.toggle('dim',!S.voice);
+  $('#speed').value=S.rate;$('#speed2').value=S.rate;$('#speedLbl').textContent=speedName(S.rate);
+  Voice.pick();
+}
+function speedName(r){return r<=.65?'Molt lenta':r<=.85?'Lenta':r<1.15?'Normal':r<1.35?'Ràpida':'Molt ràpida';}
+tap($('#minus'),()=>{S.secs=Math.max(MIN_T,S.secs-10);save();renderSetup();Snd.tick();});
+tap($('#plus'),()=>{S.secs=Math.min(MAX_T,S.secs+10);save();renderSetup();Snd.tick();});
+document.querySelectorAll('#voiceOpt button').forEach(b=>tap(b,()=>{S.voice=b.dataset.v==='1';save();renderSetup();Snd.tick();}));
+const setRate=v=>{S.rate=+v;save();$('#speed').value=S.rate;$('#speed2').value=S.rate;$('#speedLbl').textContent=speedName(S.rate);};
+$('#speed').addEventListener('input',e=>setRate(e.target.value));
+$('#speed2').addEventListener('input',e=>setRate(e.target.value));
+$('#speed2').addEventListener('change',()=>{if(G&&G.mode==='play')readCur();});
+tap($('#testVoice'),()=>Voice.speak('Comença per la a. Màquina agrícola tradicional que s\'empra per a preparar la terra per a la sembra.'));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo({top:0});}
+
+/* ===== rosco ===== */
+const R=$('#rosco');const LT=[];
+ROSCO.forEach((it,i)=>{const a=-Math.PI/2+i*2*Math.PI/ROSCO.length;const d=el('div','lt',it.l);
+  d.style.left=(50+44*Math.cos(a))+'%';d.style.top=(50+44*Math.sin(a))+'%';R.appendChild(d);LT.push(d);});
+
+let G=null,raf=null;
+function newGame(){
+  Voice.unlock();
+  G={st:ROSCO.map(()=>'p'),cur:0,left:S.secs,mode:'count',last:0,hist:[],lastBeep:99};
+  show('#s-game');renderRosco();updVoiceBtn();
+  $('#acts').style.display='';$('#contBox').classList.remove('on');setActs(false);$('#undoBtn').disabled=true;
+  $('#sol').className='sol';$('#qText').textContent='Prepareu-vos…';setHead(0);$('#hubmsg').textContent='';
+  $('#clock').textContent=fmt(G.left);$('#clock').className='clock';
+  let c=3;const ov=$('#overlay');
+  const step=()=>{if(!G||G.mode!=='count')return;
+    if(c>0){ov.textContent=c;ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');Snd.cd();c--;G.cd=setTimeout(step,1000);}
+    else{ov.classList.remove('on');Snd.go();G.mode='play';G.last=performance.now();setActs(true);goTo(0);loop();}};
+  step();
+}
+function setHead(i){const it=ROSCO[i];$('#qLetter').textContent=it.l;
+  $('#qType').innerHTML=(it.t==='c'?'Comença per la ':'Conté la ')+it.l;}
+function renderRosco(){
+  let ok=0,ko=0,p=0;
+  G.st.forEach((s,i)=>{LT[i].className='lt'+(s==='o'?' ok':s==='x'?' ko':'')+(i===G.cur&&G.mode!=='end'?' cur':'');if(s==='o')ok++;else if(s==='x')ko++;else p++;});
+  $('#nOk').textContent=ok;$('#nKo').textContent=ko;$('#nPend').textContent=p;
+}
+function goTo(i){
+  G.cur=i;renderRosco();setHead(i);
+  const q=$('#qText');q.textContent=ROSCO[i].q;q.classList.remove('in');void q.offsetWidth;q.classList.add('in');
+  const sol=$('#sol');sol.className='sol'+(G.showSol?' on':'');sol.innerHTML='Solució: <b>'+ROSCO[i].a+'</b>';
+  readCur();
+}
+function readCur(){const it=ROSCO[G.cur];Voice.speak((it.t==='c'?'Comença per la ':'Conté la ')+LNAME[it.l]+'. '+it.q);}
+function nextPending(from){for(let k=1;k<=ROSCO.length;k++){const j=(from+k)%ROSCO.length;if(G.st[j]==='p')return j;}return -1;}
+function setActs(on){['#okBtn','#koBtn','#passBtn'].forEach(s=>$(s).disabled=!on);}
+
+function answer(kind){ // 'o' correcte, 'x' incorrecte, 'p' passa
+  if(!G||G.mode!=='play')return;
+  const i=G.cur;
+  G.hist.push({i,prev:G.st[i]});$('#undoBtn').disabled=false;
+  Voice.stop();
+  if(kind==='p'){Snd.pass();const n=nextPending(i);goTo(n<0?i:n);return;}
+  G.st[i]=kind;LT[i].classList.add('pop');setTimeout(()=>LT[i].classList.remove('pop'),500);
+  const n=nextPending(i);
+  if(kind==='o'){Snd.ok();if(n<0){renderRosco();return finish(true);}goTo(n);return;}
+  // incorrecte: es para el temps
+  Snd.ko();G.mode='stop';G.next=n;renderRosco();
+  const sol=$('#sol');sol.className='sol on bad';sol.innerHTML='La resposta era: <b>'+ROSCO[i].a+'</b>';
+  $('#clock').classList.add('stop');$('#hubmsg').textContent='⏸ Temps parat';
+  showCont(n<0?'Era l\'última lletra.':'⏸ El temps està parat.',n<0?'🏁 Veure resultats':'▶ Continuar');
+}
+function showCont(msg,label){$('#acts').style.display='none';$('#contBox').classList.add('on');$('#contMsg').textContent=msg;$('#contBtn').textContent=label;}
+function hideCont(){$('#acts').style.display='';$('#contBox').classList.remove('on');$('#clock').classList.remove('stop');$('#hubmsg').textContent='';}
+function cont(){
+  if(!G)return;
+  if(G.mode==='stop'){if(G.next<0)return finish(true);hideCont();G.mode='play';G.last=performance.now();goTo(G.next);loop();}
+  else if(G.mode==='pause'){hideCont();G.mode='play';G.last=performance.now();$('#pauseBtn').textContent='⏸';readCur();loop();}
+}
+function pause(){
+  if(!G)return;
+  if(G.mode==='play'){G.mode='pause';Voice.stop();cancelAnimationFrame(raf);$('#pauseBtn').textContent='▶';$('#clock').classList.add('stop');$('#hubmsg').textContent='⏸ En pausa';
+    showCont('⏸ Joc en pausa.','▶ Continuar');}
+  else if(G.mode==='pause')cont();
+}
+function undo(){
+  if(!G||!G.hist.length||(G.mode!=='play'&&G.mode!=='stop'))return;
+  const h=G.hist.pop();G.st[h.i]=h.prev;$('#undoBtn').disabled=!G.hist.length;
+  if(G.mode==='stop'){hideCont();G.mode='play';G.last=performance.now();loop();}
+  Snd.tick();goTo(h.i);
+}
+function loop(){
+  cancelAnimationFrame(raf);
+  const f=now=>{if(!G||G.mode!=='play')return;G.left-=(now-G.last)/1000;G.last=now;
+    const c=$('#clock');c.textContent=fmt(G.left);c.classList.toggle('low',G.left<=10);
+    const s=Math.ceil(G.left);if(s<=5&&s>0&&s<G.lastBeep){G.lastBeep=s;Snd.tick();}
+    if(G.left<=0){G.left=0;c.textContent='0:00';return finish(false);}
+    raf=requestAnimationFrame(f);};
+  raf=requestAnimationFrame(f);
+}
+function finish(all){
+  cancelAnimationFrame(raf);Voice.stop();clearTimeout(G.cd);G.mode='end';renderRosco();
+  const ok=G.st.filter(s=>s==='o').length,ko=G.st.filter(s=>s==='x').length,p=G.st.filter(s=>s==='p').length;
+  $('#eOk').textContent=ok;$('#eKo').textContent=ko;$('#ePend').textContent=p;
+  $('#endTitle').textContent=all?(ko===0?'🏆 Rosco perfecte!':'🏁 Rosco acabat!'):'⏰ S\'ha acabat el temps!';
+  $('#endSub').textContent=all?'Totes les lletres contestades.':`Han quedat ${p} lletres sense contestar.`;
+  const L=$('#list');L.innerHTML='';
+  ROSCO.forEach((it,i)=>{const s=G.st[i];const d=el('div','li'+(s==='o'?' ok':s==='x'?' ko':''),`<i>${it.l}</i><span>${it.a}</span>`);d.style.animationDelay=(i*.025)+'s';L.appendChild(d);});
+  Snd.end();
+  if(S.voice)Voice.speak(all?'Rosco acabat!':'S\'ha acabat el temps!');
+  setTimeout(()=>{show('#s-end');if(ok>=ROSCO.length*.6)confetti();},all?600:1200);
+}
+function quit(){if(G&&G.mode!=='end'&&!confirm('Vols eixir del rosco?'))return;stopAll();renderSetup();show('#s-setup');}
+function stopAll(){if(G){clearTimeout(G.cd);G.mode='end';}cancelAnimationFrame(raf);Voice.stop();$('#overlay').classList.remove('on');G=null;}
+function updVoiceBtn(){$('#voiceBtn').textContent=S.voice?'🔊':'🔇';$('#rereadBtn').style.display=S.voice?'':'none';$('#miniSpeed').style.display=S.voice?'':'none';}
+
+tap($('#startBtn'),()=>{Snd.tick();newGame();});
+tap($('#okBtn'),()=>answer('o'));
+tap($('#koBtn'),()=>answer('x'));
+tap($('#passBtn'),()=>answer('p'));
+tap($('#contBtn'),cont);
+tap($('#pauseBtn'),pause);
+tap($('#undoBtn'),undo);
+tap($('#rereadBtn'),()=>{if(G&&(G.mode==='play'||G.mode==='stop'))readCur();});
+tap($('#solBtn'),()=>{if(!G)return;G.showSol=!G.showSol;if(G.mode==='play')$('#sol').classList.toggle('on',G.showSol);});
+tap($('#voiceBtn'),()=>{S.voice=!S.voice;save();updVoiceBtn();if(!S.voice)Voice.stop();else if(G&&G.mode==='play')readCur();});
+tap($('#quitBtn'),quit);
+tap($('#againBtn'),()=>{stopAll();newGame();});
+tap($('#setupBtn'),()=>{stopAll();renderSetup();show('#s-setup');});
+document.addEventListener('keydown',e=>{
+  if(!G||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+  if(G.mode==='play'){if(k==='c'||k==='enter'){e.preventDefault();answer('o');}else if(k==='x'||k==='i'){answer('x');}else if(k==='p'){answer('p');}else if(k===' '){e.preventDefault();pause();}}
+  else if((G.mode==='stop'||G.mode==='pause')&&(k===' '||k==='enter')){e.preventDefault();cont();}
+});
+// si la pestanya es queda en segon pla, el temps no salta
+document.addEventListener('visibilitychange',()=>{if(G)G.last=performance.now();});
+
+/* ===== confeti ===== */
+function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,c:['#2fbf71','#3a86ff','#ffbe0b','#e63950','#8f5cf7'][Math.random()*5|0],vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6}));
+  let t=0;const f=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});
+    if(++t<240)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);};f();}
+
+renderSetup();
+</script>
+</body>
+</html>
